@@ -1,0 +1,10 @@
+T1: weight 24 edges 6 connected yes | 116.68 ms
+T2: weight 17 edges 4 connected yes | 112.95 ms
+T3: weight 55 edges 9 connected yes | 115.05 ms
+T4: weight 15 edges 4 connected yes | 124.68 ms
+T5: weight 0 edges 0 connected yes | 119.48 ms
+T6: weight 12 edges 4 connected no | 120.58 ms
+T7: weight 3 edges 3 connected yes | 112.92 ms
+T8: weight -3 edges 3 connected yes | 115.69 ms
+T9: weight 6995 edges 999 connected yes | 167.38 ms
+T10: weight 26733205 edges 99999 connected yes | 499.87 ms
