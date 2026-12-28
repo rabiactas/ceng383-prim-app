@@ -446,3 +446,125 @@ body {
             color: #64748b;
             font-style: italic;
         }
+
+/* Stage 6: Pseudocode stepper, complexity & edge cases */
+.s6-section {
+    margin-top: 1.5rem;
+}
+
+    .s6-section h3 {
+        margin: 0 0 0.6rem;
+        color: #0f172a;
+    }
+
+.s6-stepper-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+@media (max-width: 720px) {
+    .s6-stepper-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.s6-code-box {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 0.6rem 0;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+}
+
+.s6-code-line {
+    display: flex;
+    padding: 0.18rem 0.75rem;
+    white-space: pre;
+}
+
+    .s6-code-line.active {
+        background-color: #2563eb;
+        color: #ffffff;
+        font-weight: bold;
+    }
+
+.s6-ln {
+    width: 2rem;
+    flex-shrink: 0;
+    color: #94a3b8;
+    user-select: none;
+}
+
+.s6-code-line.active .s6-ln {
+    color: #dbeafe;
+}
+
+.s6-state-box {
+    padding: 1rem;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.s6-step-label {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    color: #334155;
+}
+
+.s6-msg {
+    margin: 0 0 0.85rem;
+    padding: 0.65rem 0.8rem;
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    min-height: 3.5em;
+}
+
+.s6-meta-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.88rem;
+}
+
+    .s6-meta-list li {
+        margin: 0.35rem 0;
+    }
+
+.s6-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background-color: #fff;
+}
+
+    .s6-table th,
+    .s6-table td {
+        border: 1px solid #cbd5e1;
+        padding: 0.55rem 0.7rem;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .s6-table th {
+        background-color: #e2e8f0;
+    }
+
+.s6-row-highlight {
+    background-color: #f0fdf4;
+}
+
+.s6-edge-list {
+    padding-left: 1.25rem;
+    margin: 0.5rem 0 0;
+}
+
+    .s6-edge-list li {
+        margin-bottom: 0.55rem;
+    }

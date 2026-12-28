@@ -143,6 +143,8 @@
             window.Stage4.render(contentEl);
         } else if (stageId === 5 && window.Stage5) {
             window.Stage5.render(contentEl);
+        } else if (stageId === 6 && window.Stage6) {
+            window.Stage6.render(contentEl);
         } else {
             renderPlaceholder(stage);
         }
