@@ -139,6 +139,8 @@
 
         if (lessons[stageId]) {
             renderLesson(stageId);
+        } else if (stageId === 4 && window.Stage4) {
+            window.Stage4.render(contentEl);
         } else {
             renderPlaceholder(stage);
         }

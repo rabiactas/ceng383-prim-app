@@ -171,3 +171,108 @@ body {
     font-size: 0.95rem;
     color: #334155;
 }
+/* Stage 4: side-by-side counter-example */
+.step-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+}
+
+.compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+@media (max-width: 700px) {
+    .compare-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.compare-card {
+    padding: 1rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    text-align: center;
+}
+
+.wrong-card {
+    border-color: #fca5a5;
+}
+
+.prim-card {
+    border-color: #86efac;
+}
+
+.compare-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+}
+
+.graph-svg {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.total-badge {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 0.95rem;
+}
+
+.step-msg {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #334155;
+    min-height: 2.6em;
+}
+
+.svg-legend {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #475569;
+    margin: 0.75rem 0;
+}
+
+.dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 3px;
+}
+
+.dot-green {
+    background-color: #16a34a;
+}
+
+.dot-blue {
+    background-color: #2563eb;
+}
+
+.dot-orange {
+    background-color: #f59e0b;
+}
+
+.split-note {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    font-size: 0.92rem;
+    text-align: center;
+}
+
+    .split-note.highlight {
+        background-color: #fef3c7;
+        border-color: #f59e0b;
+        font-weight: bold;
+    }
