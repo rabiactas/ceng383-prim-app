@@ -169,4 +169,3 @@ for (let i = 1; i <= 10; i++) {
 const summaryPath = path.join(testsDir, "results_T1_T10.txt");
 fs.writeFileSync(summaryPath, summaryLines.join("\n") + "\n", "utf8");
 
-console.log(`\nSaved combined results to ${summaryPath}`);
