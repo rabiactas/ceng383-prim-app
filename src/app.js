@@ -44,10 +44,24 @@
         heading.textContent = lesson.heading;
         contentEl.appendChild(heading);
 
-        lesson.paragraphs.forEach(function(text) {
+        lesson.paragraphs.forEach(function(text, index) {
             const p = document.createElement("p");
             p.textContent = text;
             contentEl.appendChild(p);
+
+            if (lesson.diagram && lesson.diagram.afterParagraph === index) {
+                const figure = document.createElement("figure");
+                figure.className = "lesson-diagram";
+                figure.innerHTML = lesson.diagram.svg;
+
+                if (lesson.diagram.caption) {
+                    const caption = document.createElement("figcaption");
+                    caption.textContent = lesson.diagram.caption;
+                    figure.appendChild(caption);
+                }
+
+                contentEl.appendChild(figure);
+            }
         });
 
         // Quiz section

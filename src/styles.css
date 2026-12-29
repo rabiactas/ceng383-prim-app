@@ -568,3 +568,94 @@ body {
     .s6-edge-list li {
         margin-bottom: 0.55rem;
     }
+
+/* Lesson SVG diagrams (Stage 1+) */
+.lesson-diagram {
+    margin: 1.25rem 0;
+    padding: 0.75rem;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.lesson-svg {
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.lesson-diagram figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+    color: #475569;
+}
+
+.diag-panel {
+    fill: #f8fafc;
+    stroke: #cbd5e1;
+    stroke-width: 1.5px;
+}
+
+.diag-title {
+    font-size: 14px;
+    font-weight: bold;
+    fill: #0f172a;
+}
+
+.diag-subnote {
+    font-size: 12px;
+    fill: #475569;
+}
+
+.diag-cable {
+    stroke: #0284c7;
+    stroke-width: 3;
+    stroke-dasharray: 6 4;
+}
+
+.diag-building {
+    fill: #fef3c7;
+    stroke: #475569;
+    stroke-width: 1.8px;
+}
+
+.diag-building-label {
+    font-size: 12.5px;
+    font-weight: bold;
+    fill: #0f172a;
+}
+
+.diag-arrow-label {
+    font-size: 12px;
+    font-weight: bold;
+    fill: #475569;
+}
+
+.diag-arrow-line {
+    stroke: #475569;
+    stroke-width: 2.5px;
+}
+
+.diag-arrow-head {
+    fill: #475569;
+}
+
+.diag-edge {
+    stroke: #334155;
+    stroke-width: 2.5px;
+}
+
+.diag-vertex {
+    fill: #2563eb;
+    stroke: #1e3a8a;
+    stroke-width: 2;
+}
+
+.diag-vertex-label {
+    font-size: 12.5px;
+    font-weight: bold;
+    fill: #0f172a;
+}

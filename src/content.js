@@ -12,9 +12,82 @@ window.APP_CONTENT = {
         1: {
             heading: "Stage 1: Graphs",
             paragraphs: [
-                "A graph is a data structure made of vertices (also called nodes) connected by edges. Graphs are used to model networks such as roads between cities, computer networks, and social connections.",
-                "In an undirected graph, edges have no direction—if A is connected to B, you can travel both ways. A graph is connected if there is a path between every pair of vertices. A cycle is a path that starts and ends at the same vertex without repeating edges."
+                "Imagine you are in charge of connecting five buildings on a small university campus—the Library, Lab, Dorm, Cafe, and Gym—with underground fiber-optic cables. On a real campus map, you would see sidewalks, lawns, and building shapes, but when planning the network you only need to know which buildings can be linked directly. Stripping away the extra map details turns the campus into a simple diagram of dots and lines.",
+                "In computer science, this simplified diagram is called a graph. Each building dot is a vertex (also called a node), and each cable line connecting two buildings is an edge. Using a graph lets us focus purely on the connections—whether we are modeling campus cables, city roads, or flights between airports.",
+                "Because internet data flows in both directions through a fiber cable, a line between the Library and the Lab works both ways. A graph where every edge goes both ways is called an undirected graph. If you can reach any building from any other building by following a chain of edges (called a path)—for instance, going from the Cafe to the Lab and then to the Library—the graph is connected.",
+                "Notice that some cables form a closed loop: you can start at the Library, follow cables to the Lab and the Dorm, and return straight to the Library without using the same cable twice. A closed loop like this is called a cycle. Loops can be handy as backup routes, but they also require extra cable—a trade-off that becomes central when we look for the cheapest way to connect the entire campus."
             ],
+            diagram: {
+                afterParagraph: 0,
+                caption: "Left: a 5-building campus map with planned fiber cables. Right: the same network simplified into a graph of vertices (dots) and edges (lines).",
+                svg: `
+                <svg class="lesson-svg" viewBox="0 0 720 310" role="img" aria-label="Comparison of a 5-building campus map on the left and its graph version on the right">
+                    <!-- Left Panel: Campus Map -->
+                    <rect x="12" y="10" width="310" height="290" rx="10" class="diag-panel" />
+                    <text x="167" y="34" text-anchor="middle" class="diag-title">Campus Map</text>
+
+                    <!-- Campus fiber cables -->
+                    <line x1="167" y1="86" x2="82" y2="152" class="diag-cable" />
+                    <line x1="167" y1="86" x2="252" y2="152" class="diag-cable" />
+                    <line x1="82" y1="152" x2="252" y2="152" class="diag-cable" />
+                    <line x1="82" y1="152" x2="102" y2="232" class="diag-cable" />
+                    <line x1="252" y1="152" x2="232" y2="232" class="diag-cable" />
+                    <line x1="102" y1="232" x2="232" y2="232" class="diag-cable" />
+
+                    <!-- Campus buildings -->
+                    <rect x="133" y="72" width="68" height="28" rx="6" class="diag-building" />
+                    <text x="167" y="90" text-anchor="middle" class="diag-building-label">Library</text>
+
+                    <rect x="48" y="138" width="68" height="28" rx="6" class="diag-building" />
+                    <text x="82" y="156" text-anchor="middle" class="diag-building-label">Lab</text>
+
+                    <rect x="218" y="138" width="68" height="28" rx="6" class="diag-building" />
+                    <text x="252" y="156" text-anchor="middle" class="diag-building-label">Dorm</text>
+
+                    <rect x="68" y="218" width="68" height="28" rx="6" class="diag-building" />
+                    <text x="102" y="236" text-anchor="middle" class="diag-building-label">Cafe</text>
+
+                    <rect x="198" y="218" width="68" height="28" rx="6" class="diag-building" />
+                    <text x="232" y="236" text-anchor="middle" class="diag-building-label">Gym</text>
+
+                    <text x="167" y="286" text-anchor="middle" class="diag-subnote">Buildings + Fiber cables</text>
+
+                    <!-- Center Transformation Arrow -->
+                    <text x="360" y="140" text-anchor="middle" class="diag-arrow-label">Simplify</text>
+                    <line x1="334" y1="154" x2="376" y2="154" class="diag-arrow-line" />
+                    <polygon points="376,148 388,154 376,160" class="diag-arrow-head" />
+
+                    <!-- Right Panel: Graph Version -->
+                    <rect x="398" y="10" width="310" height="290" rx="10" class="diag-panel" />
+                    <text x="553" y="34" text-anchor="middle" class="diag-title">Graph Version</text>
+
+                    <!-- Graph edges -->
+                    <line x1="553" y1="86" x2="468" y2="152" class="diag-edge" />
+                    <line x1="553" y1="86" x2="638" y2="152" class="diag-edge" />
+                    <line x1="468" y1="152" x2="638" y2="152" class="diag-edge" />
+                    <line x1="468" y1="152" x2="488" y2="232" class="diag-edge" />
+                    <line x1="638" y1="152" x2="618" y2="232" class="diag-edge" />
+                    <line x1="488" y1="232" x2="618" y2="232" class="diag-edge" />
+
+                    <!-- Graph vertices -->
+                    <circle cx="553" cy="86" r="11" class="diag-vertex" />
+                    <text x="553" y="65" text-anchor="middle" class="diag-vertex-label">Library</text>
+
+                    <circle cx="468" cy="152" r="11" class="diag-vertex" />
+                    <text x="450" y="156" text-anchor="end" class="diag-vertex-label">Lab</text>
+
+                    <circle cx="638" cy="152" r="11" class="diag-vertex" />
+                    <text x="656" y="156" text-anchor="start" class="diag-vertex-label">Dorm</text>
+
+                    <circle cx="488" cy="232" r="11" class="diag-vertex" />
+                    <text x="488" y="259" text-anchor="middle" class="diag-vertex-label">Cafe</text>
+
+                    <circle cx="618" cy="232" r="11" class="diag-vertex" />
+                    <text x="618" y="259" text-anchor="middle" class="diag-vertex-label">Gym</text>
+
+                    <text x="553" y="286" text-anchor="middle" class="diag-subnote">Vertices (dots) + Edges (lines)</text>
+                </svg>`
+            },
             quiz: [
                 {
                     question: "In an undirected graph, what are the two main components?",
