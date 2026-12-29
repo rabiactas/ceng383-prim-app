@@ -659,3 +659,49 @@ body {
     font-weight: bold;
     fill: #0f172a;
 }
+
+/* Paginated quiz controls */
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+    .quiz-header h3 {
+        margin: 0;
+    }
+
+.quiz-progress {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #475569;
+}
+
+.quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.quiz-nav-btn {
+    padding: 0.45rem 0.95rem;
+    border: 1px solid #94a3b8;
+    border-radius: 5px;
+    background-color: #ffffff;
+    color: #1e293b;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+    .quiz-nav-btn:hover:not(:disabled) {
+        background-color: #f1f5f9;
+    }
+
+    .quiz-nav-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }

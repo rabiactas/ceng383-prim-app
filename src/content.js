@@ -90,26 +90,52 @@ window.APP_CONTENT = {
             },
             quiz: [
                 {
-                    question: "In an undirected graph, what are the two main components?",
+                    question: "In our campus fiber-cable map, what do the buildings and cables become when we simplify the map into a graph?",
                     options: [
-                        "Rows and columns",
-                        "Vertices and edges",
-                        "Keys and values",
-                        "Stacks and queues"
+                        "Buildings become vertices, and cables become edges",
+                        "Buildings become edges, and cables become vertices",
+                        "Buildings become cycles, and cables become paths",
+                        "Buildings become paths, and cables become loops"
                     ],
-                    correctIndex: 1,
-                    explanation: "Graphs consist of vertices (nodes) and the edges that connect them."
+                    correctIndex: 0,
+                    optionFeedback: [
+                        "Each building is drawn as a dot (a vertex) and each cable connecting two buildings is drawn as a line (an edge).",
+                        "That is reversed: edges are the connecting lines (cables), while vertices are the dots (buildings).",
+                        "A cycle is a closed loop of edges, and a path is a chain of edges you follow—neither one represents a single building or a single cable.",
+                        "Paths and loops describe routes made of multiple cables, not the individual buildings and cables themselves."
+                    ]
                 },
                 {
-                    question: "When is an undirected graph considered connected?",
+                    question: "When is an undirected campus cable graph considered connected?",
                     options: [
-                        "When every vertex is connected directly to every other vertex",
-                        "When it contains at least one cycle",
-                        "When there is a path between every pair of vertices",
-                        "When all edges have the same weight"
+                        "Only when every building has a direct cable to every other building",
+                        "Only when the cables form at least one closed loop",
+                        "Only when data can travel in just one direction along each cable",
+                        "When you can reach any building from any other building by following a path of cables"
                     ],
-                    correctIndex: 2,
-                    explanation: "A graph is connected if you can reach any vertex from any other vertex using some path of edges."
+                    correctIndex: 3,
+                    optionFeedback: [
+                        "Buildings do not need direct cables to every other building—for example, the Cafe can still reach the Library through the Lab.",
+                        "A graph does not need a loop to be connected; a simple chain of cables linking all five buildings is already connected.",
+                        "In an undirected graph, every cable works in both directions. One-way links describe a directed graph, not connectivity.",
+                        "As long as there is some chain of cables (a path) between every pair of buildings, the graph is connected."
+                    ]
+                },
+                {
+                    question: "On our campus map, you start at the Library, follow cables to the Lab and the Dorm, and return straight to the Library without reusing a cable. What is this closed loop called?",
+                    options: [
+                        "A disconnected graph",
+                        "A cycle",
+                        "A single vertex",
+                        "An undirected edge"
+                    ],
+                    correctIndex: 1,
+                    optionFeedback: [
+                        "A disconnected graph means some buildings cannot be reached at all—this closed loop still keeps the buildings linked together.",
+                        "A path that starts and ends at the same vertex without repeating an edge is called a cycle.",
+                        "A single vertex is just one building dot, whereas this route passes through three buildings and three cables.",
+                        "An undirected edge is a single two-way cable between two buildings, not a closed loop of multiple cables."
+                    ]
                 }
             ]
         },
