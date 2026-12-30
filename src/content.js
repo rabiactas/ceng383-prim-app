@@ -143,26 +143,164 @@ window.APP_CONTENT = {
         2: {
             heading: "Stage 2: Weights & Spanning Trees",
             paragraphs: [
-                "A weighted graph assigns a numerical value (weight or cost) to each edge. Weights can represent distance, time, cost, or latency, and they can even be zero or negative.",
-                "A tree is a connected graph with no cycles. A spanning tree of a connected graph G is a subgraph that includes all vertices of G and is a tree. If a graph has V vertices, every spanning tree of that graph has exactly V - 1 edges."
+                "In Stage 1, we drew a graph showing which campus buildings can be connected with fiber-optic cables. In real life, though, not every cable costs the same—one route might be longer, cross a parking lot, or require digging through concrete. To capture this, we attach a number called a weight (or cost) to each edge, turning our diagram into a weighted graph.",
+                "Before looking for the cheapest network, we need a way to connect all five buildings without wasting extra cable. A connected graph with no cycles is called a tree. When we pick a subset of edges from a larger graph so that every building is reached and no closed loops are formed, the result is called a spanning tree.",
+                "Every spanning tree follows a simple counting rule: if a graph has V vertices, any spanning tree has exactly V - 1 edges. On our 5-building campus, 4 cables are enough to connect every building. Using fewer than 4 cables would leave at least one building disconnected, while adding a 5th cable would inevitably create a cycle—paying for a loop we do not strictly need.",
+                "Notice that a weighted graph usually has more than one valid spanning tree, and their total costs can be different. The spanning tree on the right uses four cables for a total cost of 4 + 7 + 3 + 2 = 16. If we replaced the cost-7 Library–Dorm cable with the cost-5 Lab–Dorm cable instead, all five buildings would still be connected with no cycles, but the total cost would drop to 14. Finding the cheapest spanning tree of all is the exact problem we tackle next."
             ],
+            diagram: {
+                afterParagraph: 0,
+                caption: "Left: the 5-building campus graph with cable costs (weights) on each edge. Right: one valid spanning tree using 4 cables (V - 1) with no cycles and a total cost of 16.",
+                svg: `
+                <svg class="lesson-svg" viewBox="0 0 720 310" role="img" aria-label="Left: weighted 5-building campus graph with 6 edges. Right: one valid spanning tree with 4 highlighted edges and total cost 16.">
+                    <!-- Left Panel: Weighted Campus Graph -->
+                    <rect x="12" y="10" width="310" height="290" rx="10" class="diag-panel" />
+                    <text x="167" y="34" text-anchor="middle" class="diag-title">Weighted Campus Graph</text>
+
+                    <!-- All 6 weighted edges -->
+                    <line x1="167" y1="86" x2="82" y2="152" class="diag-edge" />
+                    <line x1="167" y1="86" x2="252" y2="152" class="diag-edge" />
+                    <line x1="82" y1="152" x2="252" y2="152" class="diag-edge" />
+                    <line x1="82" y1="152" x2="102" y2="232" class="diag-edge" />
+                    <line x1="252" y1="152" x2="232" y2="232" class="diag-edge" />
+                    <line x1="102" y1="232" x2="232" y2="232" class="diag-edge" />
+
+                    <!-- Edge weight badges (Left) -->
+                    <circle cx="124.5" cy="119" r="11" class="diag-weight-bg" />
+                    <text x="124.5" y="123" text-anchor="middle" class="diag-weight-text">4</text>
+
+                    <circle cx="209.5" cy="119" r="11" class="diag-weight-bg" />
+                    <text x="209.5" y="123" text-anchor="middle" class="diag-weight-text">7</text>
+
+                    <circle cx="167" cy="152" r="11" class="diag-weight-bg" />
+                    <text x="167" y="156" text-anchor="middle" class="diag-weight-text">5</text>
+
+                    <circle cx="92" cy="192" r="11" class="diag-weight-bg" />
+                    <text x="92" y="196" text-anchor="middle" class="diag-weight-text">3</text>
+
+                    <circle cx="242" cy="192" r="11" class="diag-weight-bg" />
+                    <text x="242" y="196" text-anchor="middle" class="diag-weight-text">2</text>
+
+                    <circle cx="167" cy="232" r="11" class="diag-weight-bg" />
+                    <text x="167" y="236" text-anchor="middle" class="diag-weight-text">6</text>
+
+                    <!-- Vertices (Left) -->
+                    <circle cx="167" cy="86" r="11" class="diag-vertex" />
+                    <text x="167" y="65" text-anchor="middle" class="diag-vertex-label">Library</text>
+
+                    <circle cx="82" cy="152" r="11" class="diag-vertex" />
+                    <text x="64" y="156" text-anchor="end" class="diag-vertex-label">Lab</text>
+
+                    <circle cx="252" cy="152" r="11" class="diag-vertex" />
+                    <text x="270" y="156" text-anchor="start" class="diag-vertex-label">Dorm</text>
+
+                    <circle cx="102" cy="232" r="11" class="diag-vertex" />
+                    <text x="102" y="259" text-anchor="middle" class="diag-vertex-label">Cafe</text>
+
+                    <circle cx="232" cy="232" r="11" class="diag-vertex" />
+                    <text x="232" y="259" text-anchor="middle" class="diag-vertex-label">Gym</text>
+
+                    <text x="167" y="286" text-anchor="middle" class="diag-subnote">6 possible cables with costs</text>
+
+                    <!-- Center Arrow -->
+                    <text x="360" y="140" text-anchor="middle" class="diag-arrow-label">Pick 4</text>
+                    <line x1="334" y1="154" x2="376" y2="154" class="diag-arrow-line" />
+                    <polygon points="376,148 388,154 376,160" class="diag-arrow-head" />
+
+                    <!-- Right Panel: One Valid Spanning Tree -->
+                    <rect x="398" y="10" width="310" height="290" rx="10" class="diag-panel" />
+                    <text x="553" y="34" text-anchor="middle" class="diag-title">One Valid Spanning Tree</text>
+
+                    <!-- Unused edges (faint dashed to show cycles were removed) -->
+                    <line x1="468" y1="152" x2="638" y2="152" class="diag-edge-unused" />
+                    <line x1="488" y1="232" x2="618" y2="232" class="diag-edge-unused" />
+
+                    <!-- 4 selected spanning tree edges -->
+                    <line x1="553" y1="86" x2="468" y2="152" class="diag-edge-tree" />
+                    <line x1="553" y1="86" x2="638" y2="152" class="diag-edge-tree" />
+                    <line x1="468" y1="152" x2="488" y2="232" class="diag-edge-tree" />
+                    <line x1="638" y1="152" x2="618" y2="232" class="diag-edge-tree" />
+
+                    <!-- Weight badges for the 4 tree edges -->
+                    <circle cx="510.5" cy="119" r="11" class="diag-weight-bg-tree" />
+                    <text x="510.5" y="123" text-anchor="middle" class="diag-weight-text">4</text>
+
+                    <circle cx="595.5" cy="119" r="11" class="diag-weight-bg-tree" />
+                    <text x="595.5" y="123" text-anchor="middle" class="diag-weight-text">7</text>
+
+                    <circle cx="478" cy="192" r="11" class="diag-weight-bg-tree" />
+                    <text x="478" y="196" text-anchor="middle" class="diag-weight-text">3</text>
+
+                    <circle cx="628" cy="192" r="11" class="diag-weight-bg-tree" />
+                    <text x="628" y="196" text-anchor="middle" class="diag-weight-text">2</text>
+
+                    <!-- Vertices (Right) -->
+                    <circle cx="553" cy="86" r="11" class="diag-vertex" />
+                    <text x="553" y="65" text-anchor="middle" class="diag-vertex-label">Library</text>
+
+                    <circle cx="468" cy="152" r="11" class="diag-vertex" />
+                    <text x="450" y="156" text-anchor="end" class="diag-vertex-label">Lab</text>
+
+                    <circle cx="638" cy="152" r="11" class="diag-vertex" />
+                    <text x="656" y="156" text-anchor="start" class="diag-vertex-label">Dorm</text>
+
+                    <circle cx="488" cy="232" r="11" class="diag-vertex" />
+                    <text x="488" y="259" text-anchor="middle" class="diag-vertex-label">Cafe</text>
+
+                    <circle cx="618" cy="232" r="11" class="diag-vertex" />
+                    <text x="618" y="259" text-anchor="middle" class="diag-vertex-label">Gym</text>
+
+                    <text x="553" y="286" text-anchor="middle" class="diag-subnote">4 cables, no cycles · Total cost = 16</text>
+                </svg>`
+            },
             quiz: [
                 {
-                    question: "A connected graph has 7 vertices. How many edges does its spanning tree have?",
-                    options: ["5", "6", "7", "8"],
-                    correctIndex: 1,
-                    explanation: "Any spanning tree of a graph with V vertices always has exactly V - 1 edges (7 - 1 = 6)."
-                },
-                {
-                    question: "Which of the following statements is true about a spanning tree?",
+                    question: "In our weighted campus graph, what does the number written on an edge represent?",
                     options: [
-                        "It can contain cycles",
-                        "It can leave out some vertices",
-                        "It connects all vertices without forming any cycles",
-                        "It must include every edge from the original graph"
+                        "The number of buildings inside that edge",
+                        "The order in which the cables must be visited",
+                        "The cost, distance, or effort of using that cable connection",
+                        "The total number of cycles in the campus graph"
                     ],
                     correctIndex: 2,
-                    explanation: "A spanning tree connects all vertices (spanning) and contains no cycles (tree)."
+                    optionFeedback: [
+                        "Each edge only connects two buildings; the number on it does not count buildings.",
+                        "Weights measure how expensive or long a connection is—they are not step numbers or a required visiting order.",
+                        "Each edge weight represents a numerical value for that connection, such as cable cost, length, or digging effort.",
+                        "Cycle counts describe the whole graph, whereas a weight belongs to a single edge."
+                    ]
+                },
+                {
+                    question: "Suppose a new campus has 8 buildings, and you want to build a spanning tree of fiber cables connecting all of them. How many cables will your spanning tree have?",
+                    options: [
+                        "7 cables",
+                        "6 cables",
+                        "8 cables",
+                        "9 cables"
+                    ],
+                    correctIndex: 0,
+                    optionFeedback: [
+                        "A spanning tree for V vertices always has exactly V - 1 edges, so 8 buildings require 8 - 1 = 7 cables.",
+                        "With only 6 cables for 8 buildings, at least one building would be left disconnected from the rest.",
+                        "Connecting 8 buildings with 8 cables is one cable too many and is guaranteed to create a cycle.",
+                        "9 cables exceeds V - 1 and would create extra cycles instead of a spanning tree."
+                    ]
+                },
+                {
+                    question: "Which of the following is true about a spanning tree of a connected weighted graph?",
+                    options: [
+                        "It must include every edge from the original graph",
+                        "Every graph has only one possible spanning tree",
+                        "It is allowed to leave out expensive buildings to save money",
+                        "It connects every vertex with no cycles, and different spanning trees of the same graph can have different total costs"
+                    ],
+                    correctIndex: 3,
+                    optionFeedback: [
+                        "Including every edge usually creates cycles; a spanning tree keeps only enough edges (V - 1) to connect all vertices without loops.",
+                        "As we saw on our campus map, swapping one cable for another can produce a different valid spanning tree.",
+                        "The word 'spanning' means every single vertex in the graph must be included and reachable.",
+                        "A spanning tree reaches every vertex without forming any cycles, and choosing different valid subsets of edges can change the total cost."
+                    ]
                 }
             ]
         },
