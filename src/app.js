@@ -190,6 +190,264 @@
     // Make renderQuiz reusable from Stage 4–6 scripts as well
     window.renderQuiz = renderQuiz;
 
+    function computeMstWeight(nodes, edges) {
+        if (!nodes.length) return 0;
+        const inTree = new Set([nodes[0].id]);
+        let total = 0;
+
+        while (inTree.size < nodes.length) {
+            let bestEdge = null;
+            edges.forEach(function(edge) {
+                const uIn = inTree.has(edge.u);
+                const vIn = inTree.has(edge.v);
+                if (uIn !== vIn) {
+                    if (!bestEdge || edge.weight < bestEdge.weight) {
+                        bestEdge = edge;
+                    }
+                }
+            });
+            if (!bestEdge) break;
+            total += bestEdge.weight;
+            inTree.add(bestEdge.u);
+            inTree.add(bestEdge.v);
+        }
+        return total;
+    }
+
+    function renderInteractiveMst(container, config) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const selectedIds = new Set();
+        const optimalWeight = computeMstWeight(config.nodes, config.edges);
+        const nodeMap = {};
+        config.nodes.forEach(function(n) {
+            nodeMap[n.id] = n;
+        });
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "mst-try-box";
+
+        const title = document.createElement("p");
+        title.className = "mst-try-instruction";
+        title.textContent = config.instruction;
+        wrapper.appendChild(title);
+
+        const stats = document.createElement("div");
+        stats.className = "mst-try-stats";
+        wrapper.appendChild(stats);
+
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("class", "mst-try-svg");
+        svg.setAttribute("viewBox", "0 0 420 270");
+        svg.setAttribute("role", "group");
+        svg.setAttribute("aria-label", "Interactive 5-building campus graph. Click or press Enter on cables to select them.");
+
+        const edgeElements = {};
+
+        config.edges.forEach(function(edge) {
+            const n1 = nodeMap[edge.u];
+            const n2 = nodeMap[edge.v];
+            const mx = (n1.x + n2.x) / 2;
+            const my = (n1.y + n2.y) / 2;
+
+            const g = document.createElementNS(SVG_NS, "g");
+            g.setAttribute("class", "mst-edge");
+            g.setAttribute("tabindex", "0");
+            g.setAttribute("role", "button");
+            g.setAttribute("aria-pressed", "false");
+            g.setAttribute("aria-label", `${n1.label} to ${n2.label}, cost ${edge.weight}`);
+
+            // Wide invisible hit area for easier clicking
+            const hitLine = document.createElementNS(SVG_NS, "line");
+            hitLine.setAttribute("x1", n1.x);
+            hitLine.setAttribute("y1", n1.y);
+            hitLine.setAttribute("x2", n2.x);
+            hitLine.setAttribute("y2", n2.y);
+            hitLine.setAttribute("class", "mst-edge-hit");
+
+            const line = document.createElementNS(SVG_NS, "line");
+            line.setAttribute("x1", n1.x);
+            line.setAttribute("y1", n1.y);
+            line.setAttribute("x2", n2.x);
+            line.setAttribute("y2", n2.y);
+            line.setAttribute("class", "mst-edge-line");
+
+            const badge = document.createElementNS(SVG_NS, "circle");
+            badge.setAttribute("cx", mx);
+            badge.setAttribute("cy", my);
+            badge.setAttribute("r", "12");
+            badge.setAttribute("class", "mst-weight-bg");
+
+            const label = document.createElementNS(SVG_NS, "text");
+            label.setAttribute("x", mx);
+            label.setAttribute("y", my + 4);
+            label.setAttribute("text-anchor", "middle");
+            label.setAttribute("class", "diag-weight-text");
+            label.textContent = String(edge.weight);
+
+            g.appendChild(hitLine);
+            g.appendChild(line);
+            g.appendChild(badge);
+            g.appendChild(label);
+
+            function toggleEdge() {
+                if (selectedIds.has(edge.id)) {
+                    selectedIds.delete(edge.id);
+                } else {
+                    selectedIds.add(edge.id);
+                }
+                updateView();
+            }
+
+            g.addEventListener("click", toggleEdge);
+            g.addEventListener("keydown", function(ev) {
+                if (ev.key === "Enter" || ev.key === " ") {
+                    ev.preventDefault();
+                    toggleEdge();
+                }
+            });
+
+            edgeElements[edge.id] = g;
+            svg.appendChild(g);
+        });
+
+        config.nodes.forEach(function(node) {
+            const circle = document.createElementNS(SVG_NS, "circle");
+            circle.setAttribute("cx", node.x);
+            circle.setAttribute("cy", node.y);
+            circle.setAttribute("r", "11");
+            circle.setAttribute("class", "diag-vertex");
+
+            const text = document.createElementNS(SVG_NS, "text");
+            text.setAttribute("x", node.labelX);
+            text.setAttribute("y", node.labelY);
+            text.setAttribute("text-anchor", node.anchor);
+            text.setAttribute("class", "diag-vertex-label");
+            text.textContent = node.label;
+
+            svg.appendChild(circle);
+            svg.appendChild(text);
+        });
+
+        wrapper.appendChild(svg);
+
+        const controls = document.createElement("div");
+        controls.className = "mst-try-controls";
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "check-btn";
+        checkBtn.textContent = "Check My Tree";
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "quiz-nav-btn";
+        resetBtn.textContent = "Reset";
+
+        controls.appendChild(checkBtn);
+        controls.appendChild(resetBtn);
+        wrapper.appendChild(controls);
+
+        const feedback = document.createElement("p");
+        feedback.className = "feedback mst-try-feedback";
+        feedback.setAttribute("aria-live", "polite");
+        wrapper.appendChild(feedback);
+
+        function updateView() {
+            let totalCost = 0;
+            config.edges.forEach(function(edge) {
+                const isSelected = selectedIds.has(edge.id);
+                const g = edgeElements[edge.id];
+                g.classList.toggle("selected", isSelected);
+                g.setAttribute("aria-pressed", isSelected ? "true" : "false");
+                if (isSelected) totalCost += edge.weight;
+            });
+
+            stats.textContent = `Selected cables: ${selectedIds.size} (need ${config.nodes.length - 1}) · Total cost: ${totalCost}`;
+            feedback.textContent = "";
+            feedback.className = "feedback mst-try-feedback";
+        }
+
+        checkBtn.addEventListener("click", function() {
+            const chosen = config.edges.filter(function(e) {
+                return selectedIds.has(e.id);
+            });
+
+            if (chosen.length === 0) {
+                feedback.textContent = "Select some cables on the map first, then click Check My Tree.";
+                feedback.className = "feedback wrong mst-try-feedback";
+                return;
+            }
+
+            // Union-Find to check cycles and connectivity
+            const parent = {};
+            const degree = {};
+            config.nodes.forEach(function(n) {
+                parent[n.id] = n.id;
+                degree[n.id] = 0;
+            });
+
+            function find(x) {
+                while (parent[x] !== x) {
+                    parent[x] = parent[parent[x]];
+                    x = parent[x];
+                }
+                return x;
+            }
+
+            let hasCycle = false;
+            let totalCost = 0;
+
+            chosen.forEach(function(e) {
+                totalCost += e.weight;
+                degree[e.u]++;
+                degree[e.v]++;
+                const ru = find(e.u);
+                const rv = find(e.v);
+                if (ru === rv) {
+                    hasCycle = true;
+                } else {
+                    parent[ru] = rv;
+                }
+            });
+
+            const root0 = find(config.nodes[0].id);
+            const allConnected = config.nodes.every(function(n) {
+                return find(n.id) === root0;
+            });
+            const isolatedNames = config.nodes
+                .filter(function(n) { return degree[n.id] === 0; })
+                .map(function(n) { return n.label; });
+
+            if (hasCycle && !allConnected) {
+                feedback.textContent = "Your selection has a cycle (a closed loop) and still leaves the campus disconnected. Remove an edge from the loop and connect the remaining buildings.";
+                feedback.className = "feedback wrong mst-try-feedback";
+            } else if (hasCycle) {
+                feedback.textContent = "You made a cycle! A spanning tree cannot have closed loops—unselect one cable in the loop.";
+                feedback.className = "feedback wrong mst-try-feedback";
+            } else if (!allConnected) {
+                if (isolatedNames.length > 0) {
+                    feedback.textContent = `You missed at least one building (${isolatedNames.join(", ")}). Every building must be connected to the network.`;
+                } else {
+                    feedback.textContent = "Every building has a cable, but the campus is split into separate disconnected groups. Add a cable to join them into one network.";
+                }
+                feedback.className = "feedback wrong mst-try-feedback";
+            } else if (totalCost === optimalWeight) {
+                feedback.textContent = `You found the Minimum Spanning Tree! All ${config.nodes.length} buildings are connected with no cycles for the lowest possible cost of ${optimalWeight}.`;
+                feedback.className = "feedback correct mst-try-feedback";
+            } else {
+                feedback.textContent = `Valid spanning tree (no cycles, all buildings connected) with total cost ${totalCost}, but a cheaper spanning tree exists. Try swapping an expensive cable for a cheaper one!`;
+                feedback.className = "feedback wrong mst-try-feedback";
+            }
+        });
+
+        resetBtn.addEventListener("click", function() {
+            selectedIds.clear();
+            updateView();
+        });
+
+        updateView();
+        container.appendChild(wrapper);
+    }
     function renderLesson(stageId) {
         const lesson = lessons[stageId];
         contentEl.innerHTML = "";
@@ -215,6 +473,9 @@
                 }
 
                 contentEl.appendChild(figure);
+            }
+            if (lesson.interactiveMst && lesson.interactiveMst.afterParagraph === index) {
+                renderInteractiveMst(contentEl, lesson.interactiveMst);
             }
         });
 

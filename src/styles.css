@@ -736,3 +736,93 @@ body {
     font-weight: bold;
     fill: #0f172a;
 }
+/* Stage 3 interactive MST builder */
+.mst-try-box {
+    margin: 1.25rem 0;
+    padding: 1rem;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.mst-try-instruction {
+    margin: 0 0 0.5rem;
+    font-size: 0.94rem;
+    color: #1e293b;
+}
+
+.mst-try-stats {
+    margin-bottom: 0.75rem;
+    font-size: 0.92rem;
+    font-weight: bold;
+    color: #0f172a;
+}
+
+.mst-try-svg {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.mst-edge {
+    cursor: pointer;
+    outline: none;
+}
+
+.mst-edge-hit {
+    stroke: transparent;
+    stroke-width: 18px;
+}
+
+.mst-edge-line {
+    stroke: #94a3b8;
+    stroke-width: 3px;
+    stroke-dasharray: 6 4;
+}
+
+.mst-weight-bg {
+    fill: #ffffff;
+    stroke: #64748b;
+    stroke-width: 1.5px;
+}
+
+.mst-edge:hover .mst-edge-line,
+.mst-edge:focus-visible .mst-edge-line {
+    stroke: #2563eb;
+    stroke-width: 4px;
+}
+
+.mst-edge.selected .mst-edge-line {
+    stroke: #15803d;
+    stroke-width: 4.5px;
+    stroke-dasharray: none;
+}
+
+.mst-edge.selected .mst-weight-bg {
+    fill: #dcfce7;
+    stroke: #15803d;
+    stroke-width: 2px;
+}
+
+.mst-try-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+    .mst-try-controls .check-btn {
+        margin-top: 0;
+    }
+
+.mst-try-feedback {
+    margin: 0.75rem 0 0;
+    min-height: 1.5em;
+}

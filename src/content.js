@@ -308,31 +308,78 @@ window.APP_CONTENT = {
         3: {
             heading: "Stage 3: The MST Problem",
             paragraphs: [
-                "A single connected graph can have many different spanning trees. The Minimum Spanning Tree (MST) problem asks for a spanning tree whose total edge weight is as small as possible.",
-                "MSTs are useful in real-world design problems, such as laying the cheapest possible fiber-optic network that connects all buildings on a campus. Note that if multiple edges share the same weight, a graph can have more than one valid MST, though all of them will have the same minimum total weight."
+                "Now that we know how to build a spanning tree, we can ask the practical question every network planner cares about: among all valid spanning trees of a campus, which one costs the least to build? That cheapest possible spanning tree is called a Minimum Spanning Tree (MST).",
+                "Try finding the MST yourself in the interactive campus map above before reading further. Even with just 5 buildings and 6 cables, you have to watch out for two things at once: avoiding expensive cables while making sure you do not accidentally create a cycle or leave a building isolated. On a real network with dozens or hundreds of buildings, guessing by eye quickly becomes impossible—there can be millions of different spanning trees.",
+                "Because an MST is still a spanning tree, it must connect all V vertices using exactly V - 1 edges with no cycles, while minimizing the sum of its edge weights. On our 5-building campus, any valid solution uses 4 cables, and the cheapest possible combination reaches a total cost of 14.",
+                "One useful detail to keep in mind is that a graph does not always have just one unique MST. If two or more cables share the same cost, you might be able to build two different spanning trees that both achieve the exact same minimum total cost. Both trees are completely valid MSTs. In the next stage, we will learn Prim's algorithm—a simple, reliable rule that always finds an MST without guessing."
             ],
+            interactiveMst: {
+                afterParagraph: 0,
+                instruction: "Click cables to select or unselect them. Try to connect all 5 buildings with no cycles for the lowest total cost.",
+                nodes: [
+                    { id: 0, label: "Library", x: 210, y: 58, labelX: 210, labelY: 36, anchor: "middle" },
+                    { id: 1, label: "Lab", x: 110, y: 128, labelX: 90, labelY: 132, anchor: "end" },
+                    { id: 2, label: "Dorm", x: 310, y: 128, labelX: 330, labelY: 132, anchor: "start" },
+                    { id: 3, label: "Cafe", x: 135, y: 215, labelX: 135, labelY: 243, anchor: "middle" },
+                    { id: 4, label: "Gym", x: 285, y: 215, labelX: 285, labelY: 243, anchor: "middle" }
+                ],
+                edges: [
+                    { id: "e0", u: 0, v: 1, weight: 4 },
+                    { id: "e1", u: 0, v: 2, weight: 7 },
+                    { id: "e2", u: 1, v: 2, weight: 5 },
+                    { id: "e3", u: 1, v: 3, weight: 3 },
+                    { id: "e4", u: 2, v: 4, weight: 2 },
+                    { id: "e5", u: 3, v: 4, weight: 6 }
+                ]
+            },
             quiz: [
                 {
-                    question: "What does a Minimum Spanning Tree (MST) minimize?",
+                    question: "What is the goal of the Minimum Spanning Tree (MST) problem?",
                     options: [
-                        "The number of vertices in the graph",
-                        "The weight of the single heaviest edge only",
-                        "The sum of the weights of all edges in the spanning tree",
-                        "The number of edges in the original graph"
-                    ],
-                    correctIndex: 2,
-                    explanation: "An MST minimizes the total sum of weights of the edges used to connect all vertices."
-                },
-                {
-                    question: "Can a connected weighted graph have more than one valid MST?",
-                    options: [
-                        "No, the MST is always unique",
-                        "Yes, when some edges have equal weights (ties)",
-                        "Only if the graph has negative weights",
-                        "Only if the graph has fewer than 4 vertices"
+                        "To pick the single cheapest edge in the entire graph and stop",
+                        "To connect every vertex with no cycles while minimizing the total sum of edge weights",
+                        "To include as many cycles as possible so every building has backup routes",
+                        "To leave out the most expensive buildings to keep the budget low"
                     ],
                     correctIndex: 1,
-                    explanation: "When there are tied edge weights, different edge choices can produce different MSTs with the exact same minimum total weight."
+                    optionFeedback: [
+                        "A single edge only connects two buildings; an MST must connect all vertices in the graph.",
+                        "An MST is a spanning tree (all vertices connected, no cycles) whose total edge weight is as small as possible.",
+                        "Cycles add extra, unnecessary edges—a spanning tree cannot contain any cycles.",
+                        "An MST must span (include) every vertex in the graph; you cannot drop buildings."
+                    ]
+                },
+                {
+                    question: "When can a connected weighted graph have more than one valid Minimum Spanning Tree?",
+                    options: [
+                        "Never—every graph has only one possible MST",
+                        "Only when the graph has fewer than 5 vertices",
+                        "When two or more different spanning trees tie for the same lowest total cost",
+                        "Only when all edges in the graph have completely different weights"
+                    ],
+                    correctIndex: 2,
+                    optionFeedback: [
+                        "A graph can have multiple valid MSTs whenever equal edge weights allow different combinations with the same minimum total.",
+                        "The number of vertices does not restrict uniqueness; tied edge weights can happen in graphs of almost any size.",
+                        "If two different spanning trees both achieve the exact same minimum total cost, both are valid MSTs.",
+                        "When every edge weight is distinct, the MST is actually guaranteed to be unique—ties are what allow multiple MSTs."
+                    ]
+                },
+                {
+                    question: "Why do we need an algorithm to find an MST instead of just checking every spanning tree by hand?",
+                    options: [
+                        "Because as a graph grows, the number of possible spanning trees becomes far too large to check by guessing",
+                        "Because spanning trees are impossible to draw on paper",
+                        "Because humans cannot add edge weights together",
+                        "Because every graph only has one spanning tree anyway"
+                    ],
+                    correctIndex: 0,
+                    optionFeedback: [
+                        "Even a medium-sized network can have millions of spanning trees, so a systematic algorithm is essential.",
+                        "Small spanning trees are easy to draw by hand, as you just did on the 5-building campus.",
+                        "Adding a few weights is easy—the hard part is knowing which combination of edges gives the smallest total without missing a better one.",
+                        "Most connected graphs have many different spanning trees, not just one."
+                    ]
                 }
             ]
         }
