@@ -14,17 +14,56 @@
         "3": { x: 260, y: 110 }
     };
 
-    const QUIZ = {
-        question: "Why did the wrong rule end up with a heavier spanning tree (14 instead of 6)?",
-        options: [
-            "It started from vertex 0 instead of the heaviest vertex",
-            "It only checked edges touching the most recently added vertex instead of the whole visited tree",
-            "It allowed cycles in the spanning tree",
-            "It ignored edge weights completely"
-        ],
-        correctIndex: 1,
-        explanation: "Prim's algorithm always considers every edge crossing from any visited vertex to any unvisited vertex. Checking only the last vertex missed the cheaper edge (0 - 2) with weight 2."
-    };
+    const QUIZZES = [
+        {
+            question: "At each step of Prim's algorithm, which edges are considered as candidates to add next?",
+            options: [
+                "Only edges touching the most recently added vertex",
+                "Any edge in the graph, even if both endpoints are already in the tree",
+                "Every edge that connects any vertex already in the tree to any vertex outside the tree",
+                "Only edges directly connected to the starting vertex"
+            ],
+            correctIndex: 2,
+            optionFeedback: [
+                "Looking only at the last added vertex is the tempting shortcut that fails in the counter-example on the left.",
+                "Adding an edge between two vertices already in the tree would create a cycle, which is not allowed in a spanning tree.",
+                "Prim's algorithm always checks every edge crossing from the entire visited tree to an unvisited vertex, and picks the single cheapest one.",
+                "Once new vertices join the tree, edges leaving those vertices also become valid candidates—not just edges from the start vertex."
+            ]
+        },
+        {
+            question: "In the counter-example above, why did the wrong rule end up with a total weight of 14 instead of 6?",
+            options: [
+                "At Step 2, looking only from vertex 1 forced it to pick edge (1 - 3) with weight 10, missing the cheaper edge (0 - 2) with weight 2",
+                "It created a closed cycle between vertices 0, 1, and 2",
+                "It started from vertex 0 instead of starting from vertex 3",
+                "It ignored edge weights and picked edges in random order"
+            ],
+            correctIndex: 0,
+            optionFeedback: [
+                "Because vertex 0 was no longer the most recently added vertex, the wrong rule ignored edge (0 - 2) and got trapped into taking the expensive weight-10 edge.",
+                "Both rules built valid spanning trees with 3 edges and no cycles—the wrong rule simply built a much more expensive one.",
+                "Prim's algorithm also started from vertex 0 and still found the cheapest spanning tree with total weight 6.",
+                "The wrong rule did check edge weights, but restricting its view to only the last vertex hid a much cheaper option."
+            ]
+        },
+        {
+            question: "Why does Prim's rule never accidentally create a cycle while growing the tree?",
+            options: [
+                "Because it deletes the heaviest edge from the graph before starting",
+                "Because it only works on graphs that contain no cycles to begin with",
+                "Because it stops as soon as it sees two edges with the same weight",
+                "Because every edge it adds connects one vertex already in the tree to one vertex that has not been visited yet"
+            ],
+            correctIndex: 3,
+            optionFeedback: [
+                "Prim's algorithm never removes edges from the graph ahead of time; it simply chooses which edges to include.",
+                "The counter-example itself contains a cycle (0–1–3–2–0), and Prim's algorithm handles it cleanly.",
+                "Equal weights do not stop Prim's algorithm—it simply picks one of the tied cheapest edges and keeps going.",
+                "A cycle can only form if you connect two vertices that are already in the tree. Always reaching a brand-new unvisited vertex guarantees no cycles."
+            ]
+        }
+    ];
 
     /**
      * Wrong greedy rule: only look at the cheapest edge leaving
@@ -196,13 +235,18 @@
 
         const intro1 = document.createElement("p");
         intro1.textContent =
-            "Prim's algorithm grows a Minimum Spanning Tree one vertex at a time. At every step, it looks at ALL edges connecting any already-visited vertex to any unvisited vertex, and picks the single cheapest one.";
+            "In Stage 3, you saw how quickly guessing a Minimum Spanning Tree by eye becomes difficult as a network grows. Prim's algorithm replaces guessing with one simple, repeatable rule: pick any starting vertex, and grow a single connected tree one vertex at a time until every vertex is included.";
         container.appendChild(intro1);
 
         const intro2 = document.createElement("p");
         intro2.textContent =
-            "A common mistake is to only check the cheapest unvisited neighbor of the last added vertex. Step through the counter-example below (starting at vertex 0) to see where that shortcut goes wrong.";
+            "At every step, Prim's rule looks at ALL edges that leave the entire visited tree to reach an unvisited vertex, and adds the single cheapest one. Because every new edge always connects an inside vertex to a brand-new outside vertex, the tree keeps expanding without ever forming a cycle.";
         container.appendChild(intro2);
+
+        const intro3 = document.createElement("p");
+        intro3.textContent =
+            "A very tempting mistake is to save effort by only checking edges leaving the most recently added vertex—like walking to your nearest unvisited neighbor. Step through the 4-vertex counter-example below (starting at vertex 0) to see how that shortcut misses a cheaper connection from an earlier vertex and ends up costing 14 instead of 6.";
+        container.appendChild(intro3);
 
         // Controls
         const controls = document.createElement("div");
@@ -249,42 +293,10 @@
         note.className = "split-note";
         container.appendChild(note);
 
-        // Quiz section
-        const quizSection = document.createElement("section");
-        quizSection.className = "quiz-section";
-        quizSection.innerHTML = `
-      <h3>Quick Check</h3>
-      <div class="quiz-card">
-        <p class="quiz-question">1. ${QUIZ.question}</p>
-        ${QUIZ.options
-                .map(function(opt, idx) {
-                    return `<label class="quiz-option"><input type="radio" name="s4-q" value="${idx}" /> ${opt}</label>`;
-                })
-                .join("")}
-        <button id="s4-check" class="check-btn">Check Answer</button>
-        <p id="s4-feedback" class="feedback"></p>
-      </div>
-    `;
-        container.appendChild(quizSection);
-
-        // Wire up quiz
-        const checkBtn = container.querySelector("#s4-check");
-        const feedback = container.querySelector("#s4-feedback");
-        checkBtn.addEventListener("click", function() {
-            const selected = container.querySelector('input[name="s4-q"]:checked');
-            if (!selected) {
-                feedback.textContent = "Please select an option first.";
-                feedback.className = "feedback wrong";
-                return;
-            }
-            if (Number(selected.value) === QUIZ.correctIndex) {
-                feedback.textContent = "Correct! " + QUIZ.explanation;
-                feedback.className = "feedback correct";
-            } else {
-                feedback.textContent = "Not quite. " + QUIZ.explanation;
-                feedback.className = "feedback wrong";
-            }
-        });
+        // Reusable paginated Quick Check quiz from app.js
+        if (typeof global.renderQuiz === "function") {
+            global.renderQuiz(container, QUIZZES, "stage-4");
+        }
 
         // Wire up step controls
         const prevBtn = container.querySelector("#s4-prev");
