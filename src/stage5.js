@@ -1,6 +1,23 @@
 (function(global) {
     const PRESETS = [
         {
+            name: "Campus Graph (7 vertices - T1)",
+            text: [
+                "7 11",
+                "0 1 4",
+                "0 2 3",
+                "1 2 5",
+                "1 3 6",
+                "2 4 7",
+                "3 4 2",
+                "3 5 9",
+                "4 5 8",
+                "4 6 10",
+                "5 6 1",
+                "1 4 11"
+            ].join("\n")
+        },
+        {
             name: "Simple 4-Vertex (n m)",
             text: "4 4\n0 1 1\n0 2 2\n1 3 10\n2 3 3"
         },
@@ -56,6 +73,55 @@
         }
 
         return positions;
+    }
+
+    /**
+     * Finds a weight-badge position along an edge that avoids colliding
+     * with already-placed weight badges on crossing edges.
+     */
+    function findLabelPosition(p1, p2, placedLabels) {
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+
+        // Try midpoint first, then slight shifts along the edge and perpendicular
+        const candidates = [
+            { t: 0.5, off: 0 },
+            { t: 0.38, off: 0 },
+            { t: 0.62, off: 0 },
+            { t: 0.5, off: 14 },
+            { t: 0.5, off: -14 },
+            { t: 0.32, off: 12 },
+            { t: 0.68, off: -12 }
+        ];
+
+        const minDist = 26;
+        let best = null;
+        let bestMinDist = -1;
+
+        for (let i = 0; i < candidates.length; i++) {
+            const c = candidates[i];
+            const x = p1.x + dx * c.t + nx * c.off;
+            const y = p1.y + dy * c.t + ny * c.off;
+
+            let nearest = Infinity;
+            for (let j = 0; j < placedLabels.length; j++) {
+                const d = Math.hypot(x - placedLabels[j].x, y - placedLabels[j].y);
+                if (d < nearest) nearest = d;
+            }
+
+            if (nearest >= minDist) {
+                return { x: x, y: y };
+            }
+            if (nearest > bestMinDist) {
+                bestMinDist = nearest;
+                best = { x: x, y: y };
+            }
+        }
+
+        return best || { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
     }
 
     /**
@@ -150,7 +216,7 @@
         const height = 340;
         const cx = width / 2;
         const cy = height / 2;
-        const radius = graph.vertices.length <= 2 ? 95 : 120;
+        const radius = graph.vertices.length <= 2 ? 95 : 128;
         const positions = computeCirclePositions(graph.vertices, cx, cy, radius);
 
         const visitedSet = new Set(view.visited);
@@ -166,6 +232,8 @@
             svg += `</svg>`;
             return svg;
         }
+
+        const placedLabels = [];
 
         // Draw edges
         graph.edges.forEach(function(e) {
@@ -206,10 +274,11 @@
                 }
                 svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="${strokeWidth}" ${dash} />`;
 
-                const mx = (p1.x + p2.x) / 2;
-                const my = (p1.y + p2.y) / 2;
-                svg += `<circle cx="${mx}" cy="${my}" r="12" fill="#ffffff" stroke="${stroke}" stroke-width="1.5" />`;
-                svg += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">${e.weight}</text>`;
+                const labelPos = findLabelPosition(p1, p2, placedLabels);
+                placedLabels.push(labelPos);
+
+                svg += `<circle cx="${labelPos.x.toFixed(1)}" cy="${labelPos.y.toFixed(1)}" r="12" fill="#ffffff" stroke="${stroke}" stroke-width="1.5" />`;
+                svg += `<text x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">${e.weight}</text>`;
             }
 
             svg += `</g>`;
@@ -250,6 +319,7 @@
         let primResult = null;
         let currentStep = 0;
         let studentState = null;
+        const pseudocode = global.PrimEngine.PSEUDOCODE || [];
 
         container.innerHTML = `
       <h2>Stage 5: Step-by-Step Prim</h2>
@@ -315,6 +385,14 @@
           <ul id="s5-pq-list" class="s5-pq-list"></ul>
         </div>
       </div>
+
+      <section id="s5-code-panel" class="s5-code-panel">
+        <div class="s5-code-header">
+          <h3>Prim's Algorithm (Active Line)</h3>
+          <span id="s5-code-line-badge" class="s5-code-badge">Line —</span>
+        </div>
+        <div id="s5-code-box" class="s6-code-box s5-code-box"></div>
+      </section>
     `;
 
         const presetEl = container.querySelector("#s5-preset");
@@ -330,6 +408,25 @@
         const totalEl = container.querySelector("#s5-total");
         const kpBody = container.querySelector("#s5-kp-body");
         const pqList = container.querySelector("#s5-pq-list");
+        const codePanelEl = container.querySelector("#s5-code-panel");
+        const codeBoxEl = container.querySelector("#s5-code-box");
+        const codeBadgeEl = container.querySelector("#s5-code-line-badge");
+
+        function updateCodePanel(activeLine) {
+            codeBadgeEl.textContent = activeLine ? `Line ${activeLine}` : "Line —";
+            codeBoxEl.innerHTML = pseudocode
+                .map(function(line, idx) {
+                    const lineNumber = idx + 1;
+                    const isActive = lineNumber === activeLine;
+                    return `
+            <div class="s6-code-line ${isActive ? "active" : ""}">
+              <span class="s6-ln">${lineNumber}</span>
+              <span class="s6-lt">${escapeHtml(line)}</span>
+            </div>
+          `;
+                })
+                .join("");
+        }
 
         function populateStartSelector(vertices, preferred) {
             startEl.innerHTML = "";
@@ -476,6 +573,7 @@
             studentBtn.classList.toggle("active", mode === "student");
 
             if (mode === "watch") {
+                codePanelEl.style.display = "block";
                 const steps = primResult ? primResult.steps : [];
                 const maxStep = Math.max(0, steps.length - 1);
                 const step = steps[currentStep];
@@ -511,6 +609,7 @@
                     messageEl.className = "s5-message";
                     kpBody.innerHTML = "";
                     pqList.innerHTML = `<li class="s5-pq-empty">Empty</li>`;
+                    updateCodePanel(null);
                     return;
                 }
 
@@ -529,8 +628,10 @@
                 messageEl.textContent = step.message;
                 messageEl.className = "s5-message";
                 updateTables(graph.vertices, step.visited, step.key, step.parent, step.priorityQueue);
+                updateCodePanel(step.pseudocodeLine);
             } else {
                 // Student Mode
+                codePanelEl.style.display = "none";
                 controlsEl.innerHTML = `
           <span class="stage-indicator">Click edges on the graph to build the MST</span>
           <button id="s5-student-reset" class="menu-btn">Reset</button>
@@ -583,6 +684,8 @@
         });
 
         applyBtn.addEventListener("click", applyGraph);
+        applyBtn.addEventListener("click", applyGraph);
+        startEl.addEventListener("change", applyGraph);
 
         watchBtn.addEventListener("click", function() {
             mode = "watch";
