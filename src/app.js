@@ -526,6 +526,35 @@
         goToStage(currentStageId + 1);
     });
 
+    const cbToggleBtn = document.getElementById("cb-toggle");
+
+    function setColorblindMode(enabled) {
+        document.body.classList.toggle("colorblind-mode", enabled);
+        if (cbToggleBtn) {
+            cbToggleBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
+            cbToggleBtn.textContent = enabled ? "Colorblind Mode: On" : "Colorblind Mode: Off";
+        }
+        try {
+            localStorage.setItem("prim-colorblind-mode", enabled ? "1" : "0");
+        } catch (e) {
+            // Ignore storage errors in restricted browser modes
+        }
+    }
+
+    if (cbToggleBtn) {
+        let savedCb = false;
+        try {
+            savedCb = localStorage.getItem("prim-colorblind-mode") === "1";
+        } catch (e) {
+            savedCb = false;
+        }
+        setColorblindMode(savedCb);
+
+        cbToggleBtn.addEventListener("click", function() {
+            const isCurrentlyOn = document.body.classList.contains("colorblind-mode");
+            setColorblindMode(!isCurrentlyOn);
+        });
+    }
     // Initialize
     buildMenu();
     goToStage(1);

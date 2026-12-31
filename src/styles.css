@@ -895,3 +895,162 @@ body {
         order: 2;
         width: 100%;
     }
+
+/* Header Colorblind Mode toggle button */
+.cb-toggle-btn {
+    margin-top: 0.65rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid #94a3b8;
+    border-radius: 999px;
+    background-color: #334155;
+    color: #f8fafc;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+    .cb-toggle-btn:hover,
+    .cb-toggle-btn:focus-visible {
+        background-color: #475569;
+        outline: 2px solid #fbbf24;
+        outline-offset: 2px;
+    }
+
+body.colorblind-mode .cb-toggle-btn {
+    background-color: #e69f00;
+    border-color: #ffffff;
+    color: #0f172a;
+    font-weight: bold;
+}
+
+/* Always distinguish wrong edges by dotted style even outside colorblind mode */
+svg line[stroke="#dc2626"],
+svg circle[stroke="#dc2626"] {
+    stroke-dasharray: 2 4;
+}
+
+/* Colorblind-safe palette (Blue #0072b2, Purple #7c3aed, Orange #e69f00, Magenta #9d174d) */
+body.colorblind-mode .dot-green {
+    background-color: #7c3aed;
+}
+
+body.colorblind-mode .dot-blue {
+    background-color: #0072b2;
+}
+
+body.colorblind-mode .dot-orange {
+    background-color: #e69f00;
+}
+
+/* Stage 2 & Stage 3 tree edges */
+body.colorblind-mode .diag-edge-tree,
+body.colorblind-mode .mst-edge.selected .mst-edge-line {
+    stroke: #0072b2;
+    stroke-width: 5px;
+    stroke-dasharray: none;
+}
+
+body.colorblind-mode .diag-weight-bg-tree,
+body.colorblind-mode .mst-edge.selected .mst-weight-bg {
+    fill: #e0f2fe;
+    stroke: #0072b2;
+    stroke-width: 2px;
+}
+
+/* Stage 4 & Stage 5 SVG edges: color + line style + thickness */
+body.colorblind-mode svg line[stroke="#16a34a"] {
+    stroke: #7c3aed;
+    stroke-width: 5.5px;
+    stroke-dasharray: none;
+}
+
+body.colorblind-mode svg circle[stroke="#16a34a"] {
+    stroke: #7c3aed;
+    stroke-width: 2px;
+}
+
+body.colorblind-mode svg line[stroke="#2563eb"] {
+    stroke: #0072b2;
+    stroke-width: 4px;
+    stroke-dasharray: none;
+}
+
+body.colorblind-mode svg circle[stroke="#2563eb"] {
+    stroke: #0072b2;
+    stroke-width: 1.5px;
+}
+
+body.colorblind-mode svg line[stroke="#f59e0b"] {
+    stroke: #e69f00;
+    stroke-width: 3px;
+    stroke-dasharray: 8 4;
+}
+
+body.colorblind-mode svg circle[stroke="#f59e0b"] {
+    stroke: #e69f00;
+    stroke-width: 1.5px;
+}
+
+body.colorblind-mode svg line[stroke="#dc2626"] {
+    stroke: #9d174d;
+    stroke-width: 5px;
+    stroke-dasharray: 2 4;
+}
+
+body.colorblind-mode svg circle[stroke="#dc2626"] {
+    stroke: #9d174d;
+    stroke-width: 2px;
+    stroke-dasharray: none;
+}
+
+/* Stage 4 & Stage 5 SVG vertices */
+body.colorblind-mode svg circle[fill="#16a34a"] {
+    fill: #7c3aed;
+    stroke: #4c1d95;
+    stroke-width: 3px;
+}
+
+body.colorblind-mode svg circle[fill="#2563eb"] {
+    fill: #0072b2;
+    stroke: #075985;
+    stroke-width: 3px;
+}
+
+body.colorblind-mode svg circle[fill="#f59e0b"] {
+    fill: #e69f00;
+    stroke: #92400e;
+    stroke-width: 3px;
+}
+
+/* Cards, feedback banners, and table highlights */
+body.colorblind-mode .prim-card {
+    border-color: #0072b2;
+}
+
+body.colorblind-mode .wrong-card {
+    border-color: #e69f00;
+    border-style: dashed;
+}
+
+body.colorblind-mode .feedback.correct {
+    color: #0072b2;
+}
+
+body.colorblind-mode .feedback.wrong {
+    color: #9d174d;
+}
+
+body.colorblind-mode .s5-message.correct {
+    background-color: #e0f2fe;
+    color: #075985;
+    border-color: #0072b2;
+}
+
+body.colorblind-mode .s5-message.wrong {
+    background-color: #fce7f3;
+    color: #831843;
+    border-color: #9d174d;
+}
+
+body.colorblind-mode .s6-row-highlight {
+    background-color: #e0f2fe;
+}
