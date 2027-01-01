@@ -1054,3 +1054,13 @@ body.colorblind-mode .s5-message.wrong {
 body.colorblind-mode .s6-row-highlight {
     background-color: #e0f2fe;
 }
+/* Stage 5 Student Mode keyboard focus */
+.s5-edge-clickable:focus {
+    outline: none;
+}
+
+.s5-edge-clickable:focus-visible line,
+.s5-edge-clickable:focus-visible circle {
+    stroke: #0f172a;
+    stroke-width: 6px;
+}

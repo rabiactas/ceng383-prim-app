@@ -88,13 +88,13 @@
 
         const midX = (p1.x + p2.x) / 2;
         const midY = (p1.y + p2.y) / 2;
-        const nearCenter = center && Math.hypot(midX - center.x, midY - center.y) < 35;
+        const nearCenter = center && Math.hypot(midX - center.x, midY - center.y) < 35 && (Math.abs(dx) < 5 || Math.abs(dy) < 5);
 
         if (nearCenter) {
-            if (Math.abs(dx) > Math.abs(dy)) {
-                return { x: center.x - 56, y: center.y };
-            }
-            return { x: center.x, y: center.y - 56 };
+            const t = Math.abs(dx) > Math.abs(dy)
+                ? (dx < 0 ? 0.72 : 0.28)
+                : (dy < 0 ? 0.72 : 0.28);
+            return { x: p1.x + dx * t, y: p1.y + dy * t };
         }
 
         const candidates = [
@@ -291,7 +291,10 @@
 
         // Pass 1: Draw all edge lines (and Student Mode hit areas)
         edgeRenderData.forEach(function(item) {
-            svg += `<g class="${clickableClass}" ${item.edgeAttr}>`;
+           const kbdAttr = isStudentMode
+                ? `tabindex="0" role="button" aria-label="Edge ${escapeHtml(item.edge.u)} to ${escapeHtml(item.edge.v)}, weight ${item.edge.weight}"`
+                : "";
+            svg += `<g class="${clickableClass}" ${item.edgeAttr} ${kbdAttr}>`;
 
             if (item.edge.u === item.edge.v) {
                 svg += `<circle cx="${item.p1.x + 22}" cy="${item.p1.y - 22}" r="16" fill="none" stroke="${item.stroke}" stroke-width="${item.strokeWidth}" />`;
@@ -702,11 +705,21 @@
             }
         }
 
-        // Event delegation for clicking edges in Student Mode
+       // Event delegation for clicking edges in Student Mode
         svgWrap.addEventListener("click", function(event) {
             if (mode !== "student") return;
             const edgeGroup = event.target.closest("[data-edge-id]");
             if (!edgeGroup) return;
+            handleStudentEdgeClick(edgeGroup.dataset.edgeId);
+        });
+
+        // Keyboard support for Student Mode (Tab + Enter / Space)
+        svgWrap.addEventListener("keydown", function(event) {
+            if (mode !== "student") return;
+            if (event.key !== "Enter" && event.key !== " ") return;
+            const edgeGroup = event.target.closest("[data-edge-id]");
+            if (!edgeGroup) return;
+            event.preventDefault();
             handleStudentEdgeClick(edgeGroup.dataset.edgeId);
         });
 
