@@ -79,25 +79,35 @@
      * Finds a weight-badge position along an edge that avoids colliding
      * with already-placed weight badges on crossing edges.
      */
-    function findLabelPosition(p1, p2, placedLabels) {
+    function findLabelPosition(p1, p2, placedLabels, center) {
         const dx = p2.x - p1.x;
         const dy = p2.y - p1.y;
         const len = Math.hypot(dx, dy) || 1;
         const nx = -dy / len;
         const ny = dx / len;
 
-        // Try midpoint first, then slight shifts along the edge and perpendicular
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        const nearCenter = center && Math.hypot(midX - center.x, midY - center.y) < 35;
+
+        if (nearCenter) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+                return { x: center.x - 56, y: center.y };
+            }
+            return { x: center.x, y: center.y - 56 };
+        }
+
         const candidates = [
             { t: 0.5, off: 0 },
-            { t: 0.38, off: 0 },
-            { t: 0.62, off: 0 },
+            { t: 0.34, off: 0 },
+            { t: 0.66, off: 0 },
             { t: 0.5, off: 14 },
             { t: 0.5, off: -14 },
-            { t: 0.32, off: 12 },
-            { t: 0.68, off: -12 }
+            { t: 0.28, off: 12 },
+            { t: 0.72, off: -12 }
         ];
 
-        const minDist = 26;
+        const minDist = 32;
         let best = null;
         let bestMinDist = -1;
 
@@ -121,7 +131,7 @@
             }
         }
 
-        return best || { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+        return best || { x: midX, y: midY };
     }
 
     /**
@@ -208,8 +218,10 @@
         });
     }
 
-    /**
+   /**
      * Builds the SVG string for either Watch Mode or Student Mode.
+     * Pass 1 draws all edge lines; Pass 2 draws all weight badges on top
+     * so crossing edges never cut through a weight label.
      */
     function buildGraphSVG(graph, view, isStudentMode) {
         const width = 400;
@@ -233,10 +245,11 @@
             return svg;
         }
 
+        const clickableClass = isStudentMode ? "s5-edge-clickable" : "";
         const placedLabels = [];
 
-        // Draw edges
-        graph.edges.forEach(function(e) {
+        // Precompute geometry and styling for each edge
+        const edgeRenderData = graph.edges.map(function(e) {
             const p1 = positions[e.u];
             const p2 = positions[e.v];
             let stroke = "#cbd5e1";
@@ -258,33 +271,55 @@
                 dash = `stroke-dasharray="6 4"`;
             }
 
-            const clickableClass = isStudentMode ? "s5-edge-clickable" : "";
-            const edgeAttr = isStudentMode ? `data-edge-id="${escapeHtml(e.id)}"` : "";
-
-            svg += `<g class="${clickableClass}" ${edgeAttr}>`;
-
-            if (e.u === e.v) {
-                // Simple self-loop
-                svg += `<circle cx="${p1.x + 22}" cy="${p1.y - 22}" r="16" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" />`;
-                svg += `<text x="${p1.x + 36}" y="${p1.y - 34}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">${e.weight}</text>`;
-            } else {
-                // Wider invisible hit area so edges are easy to click
-                if (isStudentMode) {
-                    svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="transparent" stroke-width="18" />`;
-                }
-                svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="${strokeWidth}" ${dash} />`;
-
-                const labelPos = findLabelPosition(p1, p2, placedLabels);
+            let labelPos = null;
+            if (e.u !== e.v) {
+                labelPos = findLabelPosition(p1, p2, placedLabels, { x: cx, y: cy });
                 placedLabels.push(labelPos);
+            }
 
-                svg += `<circle cx="${labelPos.x.toFixed(1)}" cy="${labelPos.y.toFixed(1)}" r="12" fill="#ffffff" stroke="${stroke}" stroke-width="1.5" />`;
-                svg += `<text x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">${e.weight}</text>`;
+            return {
+                edge: e,
+                p1: p1,
+                p2: p2,
+                stroke: stroke,
+                strokeWidth: strokeWidth,
+                dash: dash,
+                labelPos: labelPos,
+                edgeAttr: isStudentMode ? `data-edge-id="${escapeHtml(e.id)}"` : ""
+            };
+        });
+
+        // Pass 1: Draw all edge lines (and Student Mode hit areas)
+        edgeRenderData.forEach(function(item) {
+            svg += `<g class="${clickableClass}" ${item.edgeAttr}>`;
+
+            if (item.edge.u === item.edge.v) {
+                svg += `<circle cx="${item.p1.x + 22}" cy="${item.p1.y - 22}" r="16" fill="none" stroke="${item.stroke}" stroke-width="${item.strokeWidth}" />`;
+            } else {
+                if (isStudentMode) {
+                    svg += `<line x1="${item.p1.x}" y1="${item.p1.y}" x2="${item.p2.x}" y2="${item.p2.y}" stroke="transparent" stroke-width="18" />`;
+                }
+                svg += `<line x1="${item.p1.x}" y1="${item.p1.y}" x2="${item.p2.x}" y2="${item.p2.y}" stroke="${item.stroke}" stroke-width="${item.strokeWidth}" ${item.dash} />`;
             }
 
             svg += `</g>`;
         });
 
-        // Draw vertices
+        // Pass 2: Draw all weight badges on top of every edge line
+        edgeRenderData.forEach(function(item) {
+            svg += `<g class="${clickableClass}" ${item.edgeAttr}>`;
+
+            if (item.edge.u === item.edge.v) {
+                svg += `<text x="${item.p1.x + 36}" y="${item.p1.y - 34}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">${item.edge.weight}</text>`;
+            } else {
+                svg += `<circle cx="${item.labelPos.x.toFixed(1)}" cy="${item.labelPos.y.toFixed(1)}" r="12" fill="#ffffff" stroke="${item.stroke}" stroke-width="1.5" />`;
+                svg += `<text x="${item.labelPos.x.toFixed(1)}" y="${(item.labelPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">${item.edge.weight}</text>`;
+            }
+
+            svg += `</g>`;
+        });
+
+        // Pass 3: Draw vertices on top
         graph.vertices.forEach(function(v) {
             const p = positions[v];
             const isVisited = visitedSet.has(v);
@@ -311,7 +346,6 @@
         svg += `</svg>`;
         return svg;
     }
-
     function render(container) {
         let graph = null;
         let startVertex = null;
@@ -683,7 +717,6 @@
             applyGraph();
         });
 
-        applyBtn.addEventListener("click", applyGraph);
         applyBtn.addEventListener("click", applyGraph);
         startEl.addEventListener("change", applyGraph);
 
